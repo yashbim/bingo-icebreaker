@@ -1,27 +1,8 @@
 "use client";
 import { useState, useEffect } from 'react';
-import { createClient } from '@supabase/supabase-js';
-
-// Initialize Supabase client using environment variables with validation
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-
-// Guard against invalid/placeholder URL
-const isConfigured = supabaseUrl.startsWith('http') && supabaseAnonKey.length > 20;
-const supabase = isConfigured ? createClient(supabaseUrl, supabaseAnonKey) : null;
-
-const questions = [
-  { id: "light_mode", title: "The Dark Side", desc: "Uses 'Light Mode' in their IDE (and isn't ashamed)." },
-  { id: "stickers", title: "The Sticker Collector", desc: "Has more than 5 stickers on their laptop." },
-  { id: "prod_fail", title: "The 'FAFO'", desc: "Deleted something on production by mistake." },
-  { id: "mechanical", title: "The Mechanical Menace", desc: "Owns a mechanical keyboard that is 'annoyingly loud'." },
-  { id: "tabs", title: "The Multi-Tasker", desc: "Currently has 50+ tabs open in their browser." },
-  { id: "lazy_name", title: "The Lazy Namer", desc: "Has named a variable 'final_final_v2' or just 'x'." },
-  { id: "git_panic", title: "The Git Panic", desc: "Accidentally committed an API key to GitHub." },
-  { id: "machine_meme", title: "The 'It Works on My Machine'", desc: "Has uttered the forbidden phrase during a bug report." },
-  { id: "linux", title: "The Linux Evangelist", desc: "Tried to convince someone to switch to Linux this month." },
-  { id: "pajamas", title: "The Remote Worker", desc: "Attended a Zoom/Teams meeting in pajama bottoms." }
-];
+import { supabase, isConfigured } from '@/lib/supabase';
+import { questions } from '@/constants/questions';
+import Link from 'next/link';
 
 export default function ScavengerHunt() {
   const [step, setStep] = useState('start'); // 'start' | 'playing' | 'finished'
@@ -93,9 +74,13 @@ export default function ScavengerHunt() {
           placeholder="e.g. Bimsara"
           onKeyDown={(e) => e.key === 'Enter' && startHunt()}
         />
-        <button onClick={startHunt} className="bg-green-600 hover:bg-green-500 px-8 py-3 rounded-full font-bold transition-all">
+        <button onClick={startHunt} className="bg-green-600 hover:bg-green-500 px-8 py-3 rounded-full font-bold transition-all mb-8">
           START SCANNING
         </button>
+
+        <Link href="/leaderboard" className="text-slate-500 hover:text-green-500 text-sm underline decoration-slate-700">
+          VIEW LEADBOARD
+        </Link>
       </div>
     );
   }
@@ -198,12 +183,21 @@ export default function ScavengerHunt() {
       <p className="text-slate-400">Your intelligence has been synced to the mainframe.</p>
       <p className="mt-8 text-sm text-slate-600">Check the projector to see the leaderboard!</p>
       
-      <button 
-        onClick={() => window.location.reload()}
-        className="mt-12 text-xs text-green-500 hover:underline cursor-pointer"
-      >
-        RESTART SYSTEM
-      </button>
+      <div className="flex flex-col gap-4 mt-12">
+        <Link 
+          href="/leaderboard"
+          className="bg-green-600 hover:bg-green-500 px-8 py-3 rounded-full font-bold transition-all inline-block"
+        >
+          OPEN_LEADERBOARD
+        </Link>
+        
+        <button 
+          onClick={() => window.location.reload()}
+          className="text-xs text-slate-500 hover:text-green-500 hover:underline cursor-pointer"
+        >
+          RESTART_SYSTEM
+        </button>
+      </div>
     </div>
   );
 }
